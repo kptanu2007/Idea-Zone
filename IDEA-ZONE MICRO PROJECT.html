@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Idea Zone — Neon Cyber</title>
+
+<style>
+  * { box-sizing: border-box; }
+  html,body { height: 100%; margin:0; }
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto;
+    background: #030312;
+    color: #e6fff2;
+  }
+
+  /* STATIC BACKGROUND (removed animations) */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index: -3;
+    background:
+      radial-gradient(1000px 400px at 10% 10%, rgba(0,140,255,0.06), transparent 6%),
+      radial-gradient(600px 300px at 90% 90%, rgba(0,255,136,0.04), transparent 6%),
+      linear-gradient(180deg, rgba(2,6,23,0.85), rgba(3,4,25,0.95));
+    background-blend-mode: screen;
+  }
+
+  body::after{
+    content:"";
+    position:fixed;
+    inset:0;
+    z-index: -2;
+    background-image:
+      repeating-linear-gradient(90deg, rgba(0,255,136,0.02) 0 1px, transparent 1px 40px),
+      repeating-linear-gradient(0deg, rgba(0,140,255,0.02) 0 1px, transparent 1px 70px);
+    mix-blend-mode: overlay;
+    opacity: 0.6;
+  }
+
+  header {
+    background: linear-gradient(180deg, rgba(5,8,30,0.85), rgba(3,6,18,0.9));
+    color: #dfffe8;
+    padding: 18px 24px;
+    display:flex;
+    gap: 20px;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(0,255,136,0.06);
+    position: relative;
+    z-index: 30;
+  }
+  header h1 {
+    margin:0;
+    font-size:20px;
+    letter-spacing:0.6px;
+    color: #00ff88;
+  }
+
+  .nav-links { display:flex; gap:14px; align-items:center; }
+  .nav-links a {
+    color: #c9ffee;
+    text-decoration:none;
+    font-weight:600;
+    padding:8px 10px;
+    border-radius:6px;
+  }
+
+  .header-right { display:flex; gap:12px; align-items:center; }
+  .login-btn {
+    background: transparent;
+    color: #00ff88;
+    border: 1.6px solid rgba(0,255,136,0.25);
+    padding: 8px 12px;
+    border-radius:8px;
+    font-weight:700;
+    cursor:pointer;
+  }
+
+  .hamburger {
+    width:46px;
+    height:42px;
+    display:grid;
+    place-items:center;
+    cursor:pointer;
+    border-radius:8px;
+    color: #00ff88;
+    font-size:20px;
+  }
+
+  .sidebar {
+    position: fixed;
+    left: -320px;
+    top: 0;
+    height: 100%;
+    width: 320px;
+    background: linear-gradient(180deg, rgba(3,6,18,0.98), rgba(7,10,28,0.99));
+    z-index: 40;
+    padding: 24px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+    transition: left .25s ease;
+    border-right: 1px solid rgba(0,255,136,0.06);
+  }
+  .sidebar.open { left: 0; }
+
+  .sidebar .close {
+    align-self:flex-end;
+    background: transparent;
+    color: #00ff88;
+    border: none;
+    font-size: 22px;
+    cursor:pointer;
+  }
+
+  .sidebar a {
+    color: #dfffe8;
+    text-decoration: none;
+    padding: 10px 12px;
+    display:block;
+    border-radius:8px;
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 38;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease;
+  }
+  .overlay.show { opacity: 1; pointer-events: auto; }
+
+  main { padding: 18px 24px 80px; }
+
+  .hero {
+    background: linear-gradient(180deg, rgba(2,8,30,0.6), rgba(0,6,20,0.7));
+    padding: 48px;
+    border-radius: 10px;
+    margin-bottom: 22px;
+    border: 1px solid rgba(0,210,255,0.06);
+  }
+
+  .hero h2 { margin: 0 0 10px 0; color: #aefcff; font-size: 28px; }
+  .hero p { margin:0 0 16px 0; color: #cfeee3; }
+
+  .hero-buttons { display:flex; gap:12px; flex-wrap:wrap; }
+
+  .btn, .btn2 {
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: none;
+    cursor:pointer;
+    font-weight:700;
+  }
+  .btn { background: linear-gradient(90deg,#00ff88,#00eaff); color:#001; }
+  .btn2 { background: linear-gradient(90deg,#00eaff,#2060ff); color:#000; }
+
+  .features { padding: 18px 0; }
+  .features h2 { margin: 0 0 18px 0; font-size: 24px; color: #dfffe8; }
+
+  .feature-box {
+    background: linear-gradient(180deg, rgba(7,10,28,0.9), rgba(5,7,20,0.85));
+    padding: 20px;
+    margin: 16px auto;
+    width: 60%;
+    border-radius: 12px;
+    border: 1px solid rgba(0,255,136,0.06);
+    color: #e6fff2;
+  }
+
+  .sdg {
+    background: linear-gradient(180deg, rgba(2,6,20,0.9), rgba(3,8,28,0.92));
+    padding: 34px;
+    margin: 34px;
+    border-radius: 12px;
+    text-align:center;
+    border: 1px solid rgba(0,210,255,0.04);
+  }
+
+  .sdg-container {
+    display:flex;
+    justify-content:center;
+    gap: 20px;
+    align-items:center;
+    overflow-x:auto;
+    padding: 12px 6px;
+  }
+
+  .sdg-box {
+    width: 220px;
+    padding: 22px 18px;
+    border-radius: 14px;
+    color: white;
+    font-size: 16px;
+    font-weight:700;
+    text-align:center;
+    border: 2px solid rgba(255,255,255,0.06);
+  }
+
+  .sdg4  { background: #C5192D; }
+  .sdg8  { background: #A21942; }
+  .sdg9  { background: #FF3A21; }
+  .sdg11 { background: #FD9D24; color:#102; }
+  .sdg17 { background: #19486A; }
+
+  footer { text-align:center; margin-top:40px; color:#cfeee3; }
+
+  @media (max-width: 900px){
+    .nav-links { display:none; }
+    .feature-box { width: 90%; }
+    .sdg-box { width: 180px; padding:18px; }
+    .sidebar { width: 85vw; left: -85vw; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sidebar" id="sidebar">
+  <button class="close" id="closeSidebar">✕</button>
+  <h3>Idea Zone — Menu</h3>
+  <nav>
+    <a href="#">Home</a>
+    <a href="#">Submit Idea</a>
+    <a href="#">Vote Ideas</a>
+    <a href="#">Leaderboard</a>
+    <a href="#">About</a>
+  </nav>
+  <div class="profile">
+    <strong>Not signed in</strong>
+    <p style="font-size:13px;">Login to submit ideas, comment, and vote.</p>
+    <div style="margin-top:12px; display:flex; gap:8px;">
+      <button class="login-btn">Login</button>
+      <button style="background:transparent;border:1px solid rgba(0,255,136,0.06);padding:8px;border-radius:8px;color:#dfffe8;">Register</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+
+<header>
+  <h1>Idea Zone</h1>
+  <nav class="nav-links">
+    <a href="#">Home</a>
+    <a href="#">Submit Idea</a>
+    <a href="#">Vote Ideas</a>
+    <a href="#">About</a>
+  </nav>
+  <div class="header-right">
+    <button class="login-btn">Login</button>
+    <div class="hamburger" id="hamburger">☰</div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h2>Share Ideas. Collaborate. Innovate.</h2>
+    <p>This platform allows users to submit innovative ideas and drive creative solutions to real-world problems.</p>
+    <div class="hero-buttons">
+      <button class="btn">Submit Your Idea</button>
+      <button class="btn2">Vote for Ideas</button>
+    </div>
+  </section>
+
+  <section class="features">
+    <h2>Platform Features</h2>
+
+    <div class="feature-box">
+      <h3>💡 Idea Submission</h3>
+      <p>Users can submit creative and innovative solutions to any challenge.</p>
+    </div>
+
+    <div class="feature-box">
+      <h3>🗳 Voting System</h3>
+      <p>Community votes on the best ideas, ensuring fairness and transparency.</p>
+    </div>
+
+    <div class="feature-box">
+      <h3>📊 Idea Ranking</h3>
+      <p>Top-voted ideas automatically appear in the leaderboard.</p>
+    </div>
+
+    <div class="feature-box">
+      <h3>🌍 SDG Alignment</h3>
+      <p>Each idea is connected to Sustainable Development Goals (SDGs).</p>
+    </div>
+  </section>
+
+  <section class="sdg">
+    <h2>Aligned Sustainable Development Goals (SDGs)</h2>
+    <div class="sdg-container">
+      <div class="sdg-box sdg4">SDG 4 – Quality Education</div>
+      <div class="sdg-box sdg8">SDG 8 – Decent Work & Economic Growth</div>
+      <div class="sdg-box sdg9">SDG 9 – Industry, Innovation & Infrastructure</div>
+      <div class="sdg-box sdg11">SDG 11 – Sustainable Cities & Communities</div>
+      <div class="sdg-box sdg17">SDG 17 – Partnerships for the Goals</div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2025 Innovation Idea System | All Rights Reserved</p>
+  </footer>
+</main>
+
+<script>
+  const hamburger = document.getElementById('hamburger');
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('overlay');
+  const closeBtn = document.getElementById('closeSidebar');
+
+  function openSidebar(){ sidebar.classList.add('open'); overlay.classList.add('show'); }
+  function closeSidebar(){ sidebar.classList.remove('open'); overlay.classList.remove('show'); }
+
+  hamburger.addEventListener('click', openSidebar);
+  closeBtn.addEventListener('click', closeSidebar);
+  overlay.addEventListener('click', closeSidebar);
+</script>
+
+</body>
+</html>
